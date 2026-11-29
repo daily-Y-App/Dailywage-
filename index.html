@@ -447,7 +447,8 @@
         if (profileCodeFromUrl) profile.code = profileCodeFromUrl;
         const shareRepoLink = document.getElementById('shareRepoLink');
         function invitePageUrl() {
-            return `https://daily-y-app.github.io/Dailywage-Share/?code=${encodeURIComponent(profile.code || 'EMP001')}`;
+            const code = String(profile.code || 'EMP001').trim().toUpperCase();
+            return `https://daily-y-app.github.io/Dailywage-Share/?ref=${encodeURIComponent(code)}`;
         }
         function updateInviteLink() {
             if (shareRepoLink) shareRepoLink.href = invitePageUrl();
@@ -1510,7 +1511,8 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
         }
 
         function openInvitePage() {
-            window.location.href = invitePageUrl();
+            const target = invitePageUrl();
+            window.location.assign(target);
         }
 
         function closeInviteWelcome() {
