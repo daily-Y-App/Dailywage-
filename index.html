@@ -312,8 +312,10 @@
                 <div style="font-size: 13px; opacity: 0.9;">
                     <span class="t-work">ရက်ပေါင်း</span>: <span id="workCount">0</span> | OT: <span id="otTotal">0</span> hr
                 </div>
+                <div id="dailywageBonusSummary" style="margin-top:8px;font-size:13px;font-weight:700;">DailyWage Bonus: 0฿</div>
             </div>
             <div id="breakdownList" class="card"></div>
+            <div id="dailywagePayoutHistory" class="card" style="text-align:left;"><strong>DailyWage ငွေပေးချေမှတ်တမ်း</strong><div style="margin-top:8px;color:var(--text-sub);font-size:12px;">မှတ်တမ်းမရှိသေးပါ။</div></div>
             <div id="monthlyInsight" class="monthly-insight">
                 <h4>📈 ဒီလအခြေအနေ</h4>
                 <div class="insight-grid"></div>
@@ -960,6 +962,7 @@
                     localStorage.setItem('f_prof', JSON.stringify(profile));
                     updateInviteLink();
                     updateHeader();
+                    updateBalance();
                 }
             });
         }
@@ -1346,9 +1349,12 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             const otTotalHrs = inc.reduce((a, b) => a + (b.details?.o || 0), 0);
             const otCash = inc.reduce((a, b) => a + ((b.details?.o || 0) * profile.ot), 0);
             const extraTotal = inc.reduce((a, b) => a + (b.details?.e || 0), 0);
-            const total = (wageTotal + otCash + extraTotal) - expTotal;
+            const bonusBalance = Number(profile.dailywageBonusBalance || 0);
+            const total = (wageTotal + otCash + extraTotal) - expTotal + bonusBalance;
 
             document.getElementById('totalBal').innerText = total.toFixed(0) + '฿';
+            const bonusSummary = document.getElementById('dailywageBonusSummary');
+            if (bonusSummary) bonusSummary.innerText = `DailyWage Bonus: ${bonusBalance.toFixed(0)}฿`;
             document.getElementById('workCount').innerText = inc.length;
             document.getElementById('otTotal').innerText = otTotalHrs;
 
@@ -1356,8 +1362,12 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
                 <div class="breakdown-item"><span>💰 Basic Wage</span><span class="text-plus">+${wageTotal.toFixed(0)}฿</span></div>
                 <div class="breakdown-item"><span>⏱️ OT Pay</span><span class="text-plus">+${otCash.toFixed(0)}฿</span></div>
                 <div class="breakdown-item"><span>💵 Extra</span><span class="text-plus">+${extraTotal.toFixed(0)}฿</span></div>
+                <div class="breakdown-item"><span>🎁 DailyWage Bonus</span><span class="text-plus">+${bonusBalance.toFixed(0)}฿</span></div>
                 <div class="breakdown-item"><span>📉 Expenses</span><span class="text-minus">-${expTotal.toFixed(0)}฿</span></div>
             `;
+            const payoutHistory = document.getElementById('dailywagePayoutHistory');
+            const history = Array.isArray(profile.dailywagePayoutHistory) ? profile.dailywagePayoutHistory.slice().reverse().slice(0, 10) : [];
+            if (payoutHistory) payoutHistory.innerHTML = `<strong>DailyWage ငွေပေးချေမှတ်တမ်း</strong>${history.length ? history.map(item => `<div style="margin-top:7px;padding:7px 9px;border:1px solid rgba(100,116,139,.2);border-radius:8px;font-size:12px;"><strong>${item.kind === 'bonus' ? 'Bonus ရရှိ' : 'ငွေထုတ်ပေးပြီး'}</strong> · ${Number(item.amount || 0).toFixed(0)}฿<br>အချိန်: ${item.paidAt || item.createdAt || 'မသိရသေးပါ'}${item.adminNote ? `<br>Admin: ${item.adminNote}` : ''}</div>`).join('') : '<div style="margin-top:8px;color:var(--text-sub);font-size:12px;">မှတ်တမ်းမရှိသေးပါ။</div>'}`;
             updateMonthlyInsight();
         }
 
