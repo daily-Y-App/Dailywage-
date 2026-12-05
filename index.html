@@ -1342,6 +1342,10 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             }
         }
 
+        function escapeDailywageHtml(value) {
+            return String(value ?? '').replace(/[&<>'"]/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[character]));
+        }
+
         function updateBalance() {
             const inc = records.filter(r => r.type === 'income');
             const expTotal = records.filter(r => r.type === 'expense').reduce((a, b) => a + b.amt, 0);
@@ -1367,7 +1371,7 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             `;
             const payoutHistory = document.getElementById('dailywagePayoutHistory');
             const history = Array.isArray(profile.dailywagePayoutHistory) ? profile.dailywagePayoutHistory.slice().reverse().slice(0, 10) : [];
-            if (payoutHistory) payoutHistory.innerHTML = `<strong>DailyWage ငွေပေးချေမှတ်တမ်း</strong>${history.length ? history.map(item => `<div style="margin-top:7px;padding:7px 9px;border:1px solid rgba(100,116,139,.2);border-radius:8px;font-size:12px;"><strong>${item.kind === 'bonus' ? 'Bonus ရရှိ' : 'ငွေထုတ်ပေးပြီး'}</strong> · ${Number(item.amount || 0).toFixed(0)}฿<br>အချိန်: ${item.paidAt || item.createdAt || 'မသိရသေးပါ'}${item.adminNote ? `<br>Admin: ${item.adminNote}` : ''}</div>`).join('') : '<div style="margin-top:8px;color:var(--text-sub);font-size:12px;">မှတ်တမ်းမရှိသေးပါ။</div>'}`;
+            if (payoutHistory) payoutHistory.innerHTML = `<strong>DailyWage ငွေပေးချေမှတ်တမ်း</strong>${history.length ? history.map(item => `<div style="margin-top:7px;padding:7px 9px;border:1px solid rgba(100,116,139,.2);border-radius:8px;font-size:12px;"><strong>${item.kind === 'bonus' ? 'Bonus ရရှိ' : 'ငွေထုတ်ပေးပြီး'}</strong> · ${Number(item.amount || 0).toFixed(0)}฿<br>အချိန်: ${escapeDailywageHtml(item.paidAt || item.createdAt || 'မသိရသေးပါ')}${item.adminNote ? `<br>Admin: ${escapeDailywageHtml(item.adminNote)}` : ''}</div>`).join('') : '<div style="margin-top:8px;color:var(--text-sub);font-size:12px;">မှတ်တမ်းမရှိသေးပါ။</div>'}`;
             updateMonthlyInsight();
         }
 
