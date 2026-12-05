@@ -853,6 +853,9 @@
                 const data = claim.exists ? claim.data() : null;
                 const balanceSnapshot = await firestore.collection('referralBalances').doc(profile.code).get();
                 const balance = balanceSnapshot.exists ? balanceSnapshot.data() : { availableBalance: 0 };
+                profile.referralBonusBalance = Number(balance.availableBalance || 0);
+                localStorage.setItem('f_prof', JSON.stringify(profile));
+                updateBalance();
                 const stats = document.getElementById('referralStats');
                 const activity = referralActivitySnapshot();
                 if (stats) stats.innerHTML = `<div class="referral-stat"><small>သင့်မှတ်တမ်း</small><strong>${activity.recordCount}</strong></div><div class="referral-stat"><small>App ဖွင့်အသုံးပြုမှု</small><strong>${data?.activity?.appOpenCount || '—'}</strong></div><div id="referralBalanceStat" class="referral-stat referral-balance-clickable" data-balance="${Number(balance.availableBalance || 0)}" role="button" tabindex="0" onclick="openReferralWithdrawal()" onkeydown="if(event.key==='Enter' || event.key===' ') openReferralWithdrawal()"><small>ဆုငွေလက်ကျန် (နှိပ်၍ထုတ်ရန်)</small><strong>${Number(balance.availableBalance || 0)}฿</strong></div><div class="referral-stat"><small>Claim Status</small><strong>${data?.status || 'မတင်ရသေး'}</strong></div>`;
@@ -962,6 +965,12 @@
                     localStorage.setItem('f_prof', JSON.stringify(profile));
                     updateInviteLink();
                     updateHeader();
+                    updateBalance();
+                }
+                if (data.dailywageBonusBalance !== undefined || data.dailywagePayoutHistory) {
+                    const mirroredBonus = Number(data.dailywageBonusBalance || 0);
+                    profile = { ...profile, dailywageBonusBalance: mirroredBonus, referralBonusBalance: mirroredBonus, dailywagePayoutHistory: data.dailywagePayoutHistory || profile.dailywagePayoutHistory || [], adminNotice: data.adminNotice || profile.adminNotice || '', adminNoticeAt: data.adminNoticeAt || profile.adminNoticeAt || '' };
+                    localStorage.setItem('f_prof', JSON.stringify(profile));
                     updateBalance();
                 }
             });
@@ -1353,7 +1362,9 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             const otTotalHrs = inc.reduce((a, b) => a + (b.details?.o || 0), 0);
             const otCash = inc.reduce((a, b) => a + ((b.details?.o || 0) * profile.ot), 0);
             const extraTotal = inc.reduce((a, b) => a + (b.details?.e || 0), 0);
-            const bonusBalance = Number(profile.dailywageBonusBalance || 0);
+            const bonusBalance = profile.referralBonusBalance !== undefined
+                ? Number(profile.referralBonusBalance || 0)
+                : Number(profile.dailywageBonusBalance || 0);
             const total = (wageTotal + otCash + extraTotal) - expTotal + bonusBalance;
 
             document.getElementById('totalBal').innerText = total.toFixed(0) + '฿';
@@ -1366,7 +1377,7 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
                 <div class="breakdown-item"><span>💰 Basic Wage</span><span class="text-plus">+${wageTotal.toFixed(0)}฿</span></div>
                 <div class="breakdown-item"><span>⏱️ OT Pay</span><span class="text-plus">+${otCash.toFixed(0)}฿</span></div>
                 <div class="breakdown-item"><span>💵 Extra</span><span class="text-plus">+${extraTotal.toFixed(0)}฿</span></div>
-                <div class="breakdown-item"><span>🎁 DailyWage Bonus</span><span class="text-plus">+${bonusBalance.toFixed(0)}฿</span></div>
+                <div class="breakdown-item"><span>🎁 DailyWage Bonus (Admin ပေး)</span><span class="text-plus">+${bonusBalance.toFixed(0)}฿</span></div>
                 <div class="breakdown-item"><span>📉 Expenses</span><span class="text-minus">-${expTotal.toFixed(0)}฿</span></div>
             `;
             const payoutHistory = document.getElementById('dailywagePayoutHistory');
