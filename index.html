@@ -857,6 +857,9 @@
                 const balanceSnapshot = await firestore.collection('referralBalances').doc(profile.code).get();
                 const balance = balanceSnapshot.exists ? balanceSnapshot.data() : { availableBalance: 0 };
                 profile.referralBonusBalance = Number(balance.availableBalance || 0);
+                profile.dailywageBonusHistory = Array.isArray(balance.dailywageBonusHistory) ? balance.dailywageBonusHistory : (profile.dailywageBonusHistory || []);
+                profile.adminNotice = balance.adminNotice || profile.adminNotice || '';
+                profile.adminNoticeAt = balance.adminNoticeAt || profile.adminNoticeAt || '';
                 localStorage.setItem('f_prof', JSON.stringify(profile));
                 updateBalance();
                 const stats = document.getElementById('referralStats');
@@ -970,9 +973,9 @@
                     updateHeader();
                     updateBalance();
                 }
-                if (data.dailywageBonusBalance !== undefined || data.dailywagePayoutHistory) {
+                if (data.dailywageBonusBalance !== undefined || data.dailywagePayoutHistory || data.dailywageBonusHistory) {
                     const mirroredBonus = Number(data.dailywageBonusBalance || 0);
-                    profile = { ...profile, dailywageBonusBalance: mirroredBonus, referralBonusBalance: mirroredBonus, dailywagePayoutHistory: data.dailywagePayoutHistory || profile.dailywagePayoutHistory || [], adminNotice: data.adminNotice || profile.adminNotice || '', adminNoticeAt: data.adminNoticeAt || profile.adminNoticeAt || '' };
+                    profile = { ...profile, dailywageBonusBalance: mirroredBonus, referralBonusBalance: mirroredBonus, dailywagePayoutHistory: data.dailywagePayoutHistory || profile.dailywagePayoutHistory || [], dailywageBonusHistory: data.dailywageBonusHistory || profile.dailywageBonusHistory || [], adminNotice: data.adminNotice || profile.adminNotice || '', adminNoticeAt: data.adminNoticeAt || profile.adminNoticeAt || '' };
                     localStorage.setItem('f_prof', JSON.stringify(profile));
                     updateBalance();
                 }
@@ -1384,8 +1387,9 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
                 <div class="breakdown-item"><span>📉 Expenses</span><span class="text-minus">-${expTotal.toFixed(0)}฿</span></div>
             `;
             const payoutHistory = document.getElementById('dailywagePayoutHistory');
-            const history = Array.isArray(profile.dailywagePayoutHistory) ? profile.dailywagePayoutHistory.slice().reverse().slice(0, 10) : [];
-            if (payoutHistory) payoutHistory.innerHTML = `<strong>DailyWage ငွေပေးချေမှတ်တမ်း</strong>${history.length ? history.map(item => `<div style="margin-top:7px;padding:7px 9px;border:1px solid rgba(100,116,139,.2);border-radius:8px;font-size:12px;"><strong>${item.kind === 'bonus' ? 'Bonus ရရှိ' : 'ငွေထုတ်ပေးပြီး'}</strong> · ${Number(item.amount || 0).toFixed(0)}฿<br>အချိန်: ${escapeDailywageHtml(item.paidAt || item.createdAt || 'မသိရသေးပါ')}${item.adminNote ? `<br>Admin: ${escapeDailywageHtml(item.adminNote)}` : ''}</div>`).join('') : '<div style="margin-top:8px;color:var(--text-sub);font-size:12px;">မှတ်တမ်းမရှိသေးပါ။</div>'}`;
+            const history = [...(Array.isArray(profile.dailywagePayoutHistory) ? profile.dailywagePayoutHistory : []), ...(Array.isArray(profile.dailywageBonusHistory) ? profile.dailywageBonusHistory : [])]
+                .sort((a, b) => String(b.paidAt || b.createdAt || '').localeCompare(String(a.paidAt || a.createdAt || ''))).slice(0, 10);
+            if (payoutHistory) payoutHistory.innerHTML = `<strong>DailyWage ငွေပေးချေမှတ်တမ်း</strong>${history.length ? history.map(item => `<div style="margin-top:7px;padding:7px 9px;border:1px solid rgba(100,116,139,.2);border-radius:8px;font-size:12px;"><strong>${item.kind === 'bonus' ? 'Bonus ရရှိ' : 'ငွေထုတ်ပေးပြီး'}</strong> · ${Number(item.amount || 0).toFixed(0)}฿${item.source ? `<br>အမျိုးအစား: ${escapeDailywageHtml(item.source === 'admin-manual-bonus' ? 'Admin Bonus' : item.source)}` : ''}<br>အချိန်: ${escapeDailywageHtml(item.paidAt || item.createdAt || 'မသိရသေးပါ')}${item.adminNote ? `<br>Admin Note: ${escapeDailywageHtml(item.adminNote)}` : ''}</div>`).join('') : '<div style="margin-top:8px;color:var(--text-sub);font-size:12px;">မှတ်တမ်းမရှိသေးပါ။</div>'}`;
             updateMonthlyInsight();
         }
 
