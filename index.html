@@ -160,6 +160,8 @@
         .record-delete-button:hover { background: #ffe4e6; box-shadow: 0 5px 12px rgba(225,29,72,.16); }
         .record-delete-button:active { transform: scale(.9); background: #fecdd3; }
         .record-delete-button:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px; }
+        .record-edit-button { background:#eff6ff; color:#2563eb; }
+        .record-edit-button:hover { background:#dbeafe; box-shadow:0 5px 12px rgba(37,99,235,.16); }
         .record-detail-modal { z-index: 2100; }
         .record-detail-modal .modal-content { text-align: left; padding: 24px; }
         .record-detail-title { color: var(--primary); margin-bottom: 16px; text-align: center; }
@@ -471,6 +473,8 @@
         const storage = firebase.storage();
 
         let records = JSON.parse(localStorage.getItem('f_recs')) || [];
+        const deletedRecordKeys = new Set();
+        let editingRecordId = null;
         let profile = JSON.parse(localStorage.getItem('f_prof')) || { name:'User', code:'EMP001', wage:375, ot:69, lang:'my', av: '👷' };
         const profileCodeFromUrl = new URLSearchParams(location.search).get('code');
         if (profileCodeFromUrl) profile.code = profileCodeFromUrl;
@@ -970,7 +974,7 @@
                 const data = snapshot.val();
                 if (!data) return;
                 if (data.records) {
-                    const remoteRecords = Array.isArray(data.records) ? data.records : Object.values(data.records);
+                    const remoteRecords = (Array.isArray(data.records) ? data.records : Object.values(data.records)).filter(record => !deletedRecordKeys.has(recordKey(record)));
                     const mergedMap = new Map();
                     [...records, ...remoteRecords].forEach(record => mergedMap.set(recordKey(record), record));
                     const merged = Array.from(mergedMap.values());
@@ -1019,7 +1023,7 @@
                 const h = parseFloat(document.getElementById('iHours').value)||0;
                 const o = parseFloat(document.getElementById('iOt').value)||0;
                 const e = parseFloat(document.getElementById('iExtra').value)||0;
-                if (records.some(r => r.date === date && r.type === 'income')) {
+                if (records.some(r => r.id !== editingRecordId && r.date === date && r.type === 'income')) {
                     return showToast("ဒီရက်အတွက် ဝင်ငွေမှတ်တမ်း ရှိပြီးသားဖြစ်ပါတယ်။ တစ်ရက်ကို နှစ်ကြိမ် ထပ်မမှတ်နိုင်ပါ။", 'error');
                 }
                 if (h <= 0 && o <= 0 && e <= 0) return showToast("အလုပ်ချိန်၊ OT သို့မဟုတ် အပိုဝင်ငွေ တစ်ခုခုထည့်ပေးပါ။", 'error');
@@ -1031,12 +1035,18 @@
                 cat = (document.getElementById('eCat').value === 'custom' ? document.getElementById('customCat').value : document.getElementById('eCat').value).trim();
                 if (!cat) return showToast("ထွက်ငွေအမျိုးအစား ထည့်ပေးပါ။", 'error');
                 if (amt <= 0) return showToast("ထွက်ငွေပမာဏ မှန်ကန်စွာထည့်ပေးပါ။", 'error');
-                if (records.some(r => r.date === date && r.type === 'expense' && String(r.category || '').trim() === cat)) {
+                if (records.some(r => r.id !== editingRecordId && r.date === date && r.type === 'expense' && String(r.category || '').trim() === cat)) {
                     return showToast("ဒီရက်အတွက် ဒီထွက်ငွေအမျိုးအစားကို မှတ်တမ်းရှိပြီးသားဖြစ်ပါတယ်။ အမျိုးအစားမတူပါက ထပ်ထည့်နိုင်ပါတယ်။", 'error');
                 }
             }
 
-            records.push({ id:Date.now(), type, date, time, amt, category:cat, details:det });
+            const updatedRecord = { id: editingRecordId || Date.now(), type, date, time, amt, category:cat, details:det };
+            if (editingRecordId) {
+                records = records.map(record => record.id === editingRecordId ? updatedRecord : record);
+                editingRecordId = null;
+            } else {
+                records.push(updatedRecord);
+            }
             localStorage.setItem('f_recs', JSON.stringify(records));
             syncToFirebase();
             updateMonthlyInsight();
@@ -1500,7 +1510,7 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
                         <div><small style="color:#94a3b8">${r.date}</small><br><b>${r.category}</b></div>
                         <div style="text-align:right">
                             <div class="${isInc?'text-plus':'text-minus'}">${isInc?'+':'-'}${r.amt.toFixed(0)}฿</div>
-                            <button class="record-delete-button" type="button" aria-label="ဒီမှတ်တမ်းကို ဖျက်ရန်" title="ဒီမှတ်တမ်းကို ဖျက်ရန်" onclick="event.stopPropagation(); askDelete(${r.id})">🗑️</button>
+                            <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:5px;"><button class="record-delete-button record-edit-button" type="button" aria-label="ဒီမှတ်တမ်းကို ပြင်ရန်" title="ဒီမှတ်တမ်းကို ပြင်ရန်" onclick="event.stopPropagation(); editRecord(${r.id})">✏️</button><button class="record-delete-button" type="button" aria-label="ဒီမှတ်တမ်းကို ဖျက်ရန်" title="ဒီမှတ်တမ်းကို ဖျက်ရန်" onclick="event.stopPropagation(); askDelete(${r.id})">🗑️</button></div>
                         </div>
                     </div>`;
             });
@@ -1529,6 +1539,29 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             document.getElementById('recordDetailModal').style.display = 'flex';
         }
 
+        function editRecord(id) {
+            const record = records.find(item => item.id === id);
+            if (!record) return;
+            editingRecordId = id;
+            closeModal('recordDetailModal');
+            showPage(record.type === 'income' ? 'income' : 'expense');
+            const dateInput = document.getElementById(record.type === 'income' ? 'iDate' : 'eDate');
+            if (dateInput) dateInput.value = record.date || '';
+            if (record.type === 'income') {
+                document.getElementById('iHours').value = record.details?.h || 0;
+                document.getElementById('iOt').value = record.details?.o || 0;
+                document.getElementById('iExtra').value = record.details?.e || 0;
+            } else {
+                const expenseCategory = document.getElementById('eCat');
+                const known = Array.from(expenseCategory.options).some(option => option.value === record.category);
+                expenseCategory.value = known ? record.category : 'custom';
+                document.getElementById('customCat').value = known ? '' : (record.category || '');
+                checkCustom(expenseCategory.value);
+                document.getElementById('eAmount').value = record.amt || 0;
+            }
+            showToast('✏️ မှတ်တမ်းကို ပြင်ဆင်ပြီး သိမ်းနိုင်ပါပြီ။', 'info');
+        }
+
         function renderGraph() {
             const ctx = document.getElementById('myChart').getContext('2d');
             const inc = records.filter(r=>r.type==='income').reduce((a,b)=>a+b.amt, 0);
@@ -1550,7 +1583,7 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             clearTimeout(toastTimer);
             toast.textContent = message;
             toast.className = `action-toast ${type} show`;
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 1000);
         }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
@@ -1609,7 +1642,14 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
         function cancelDelete() { pendingId = null; closeModal('deleteModal'); showToast('ဖျက်ခြင်းကို ပယ်ဖျက်လိုက်ပါပြီ။', 'info'); }
         function confirmDelete() {
             const deletingAll = pendingId === 'ALL';
-            if(deletingAll) records = []; else records = records.filter(r => r.id !== pendingId);
+            if(deletingAll) {
+                records.forEach(record => deletedRecordKeys.add(recordKey(record)));
+                records = [];
+            } else {
+                const deleted = records.find(record => record.id === pendingId);
+                if (deleted) deletedRecordKeys.add(recordKey(deleted));
+                records = records.filter(r => r.id !== pendingId);
+            }
             localStorage.setItem('f_recs', JSON.stringify(records));
             closeModal('deleteModal'); pendingId = null; renderList(); updateBalance();
             syncToFirebase();
