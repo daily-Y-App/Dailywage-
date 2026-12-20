@@ -133,7 +133,17 @@
         .text-minus { color: #ef4444; font-weight: bold; }
 
         .record-card { cursor: pointer; transition: transform .2s, box-shadow .2s; }
-        .record-card:active { transform: scale(.99); }
+        .record-card:hover { box-shadow: 0 12px 28px rgba(15,23,42,.08); }
+        .record-card:active { transform: scale(.995); }
+        .record-delete-button {
+            width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
+            border: 0; border-radius: 12px; background: #fff1f2; color: #e11d48;
+            font-size: 19px; line-height: 1; cursor: pointer; touch-action: manipulation;
+            transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+        }
+        .record-delete-button:hover { background: #ffe4e6; box-shadow: 0 5px 12px rgba(225,29,72,.16); }
+        .record-delete-button:active { transform: scale(.9); background: #fecdd3; }
+        .record-delete-button:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px; }
         .record-detail-modal { z-index: 2100; }
         .record-detail-modal .modal-content { text-align: left; padding: 24px; }
         .record-detail-title { color: var(--primary); margin-bottom: 16px; text-align: center; }
@@ -1460,6 +1470,10 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
 
         function renderList() {
             const div = document.getElementById('historyList'); div.innerHTML = "";
+            if (!records.length) {
+                div.innerHTML = '<div class="card" style="text-align:center;color:var(--text-sub);">မှတ်တမ်းမရှိသေးပါ။</div>';
+                return;
+            }
             [...records].reverse().forEach(r => {
                 const isInc = r.type==='income';
                 div.innerHTML += `
@@ -1467,7 +1481,7 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
                         <div><small style="color:#94a3b8">${r.date}</small><br><b>${r.category}</b></div>
                         <div style="text-align:right">
                             <div class="${isInc?'text-plus':'text-minus'}">${isInc?'+':'-'}${r.amt.toFixed(0)}฿</div>
-                            <span onclick="event.stopPropagation(); askDelete(${r.id})" style="cursor:pointer">🗑️</span>
+                            <button class="record-delete-button" type="button" aria-label="ဒီမှတ်တမ်းကို ဖျက်ရန်" title="ဒီမှတ်တမ်းကို ဖျက်ရန်" onclick="event.stopPropagation(); askDelete(${r.id})">🗑️</button>
                         </div>
                     </div>`;
             });
@@ -1567,7 +1581,8 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
         function confirmDelete() {
             if(pendingId === 'ALL') records = []; else records = records.filter(r => r.id !== pendingId);
             localStorage.setItem('f_recs', JSON.stringify(records));
-            syncToFirebase(); closeModal('deleteModal'); renderList();
+            closeModal('deleteModal'); pendingId = null; renderList(); updateBalance();
+            syncToFirebase();
         }
 
         window.onload = () => {
