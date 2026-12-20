@@ -128,6 +128,22 @@
         /* Modals */
         .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:2000; justify-content:center; align-items:center; backdrop-filter: blur(5px); }
         .modal-content { background:white; width:85%; border-radius:25px; padding:30px; text-align:center; }
+        .delete-modal-content { animation: deleteBoxIn .22s ease-out; }
+        @keyframes deleteBoxIn { from { opacity: 0; transform: translateY(12px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .delete-actions { display:flex; gap:10px; margin-top:18px; }
+        .delete-actions .btn-save { margin:0; transition:transform .16s ease, filter .16s ease; }
+        .delete-actions .btn-save:active { transform:scale(.96); filter:brightness(.95); }
+        .action-toast {
+            position:fixed; left:50%; bottom:86px; z-index:5000; max-width:calc(100vw - 32px);
+            padding:12px 16px; border-radius:14px; color:#fff; font-size:13px; font-weight:700;
+            line-height:1.45; text-align:center; box-shadow:0 10px 28px rgba(15,23,42,.22);
+            opacity:0; transform:translate(-50%, 14px) scale(.96); pointer-events:none;
+            transition:opacity .22s ease, transform .22s ease, background .22s ease;
+        }
+        .action-toast.show { opacity:1; transform:translate(-50%, 0) scale(1); }
+        .action-toast.success { background:#047857; }
+        .action-toast.error { background:#be123c; }
+        .action-toast.info { background:#1d4ed8; }
 
         .text-plus { color: #10b981; font-weight: bold; }
         .text-minus { color: #ef4444; font-weight: bold; }
@@ -408,7 +424,8 @@
     </div>
 
     <div id="successModal" class="modal"><div class="modal-content"><h2>✅ Success!</h2><button class="btn-save" style="margin-top:20px;" onclick="closeModal('successModal')">OK</button></div></div>
-    <div id="deleteModal" class="modal"><div class="modal-content"><h2>🚨 Delete?</h2><button class="btn-save" onclick="confirmDelete()">Confirm</button><button class="btn-save" style="background:#888; margin-top:10px;" onclick="closeModal('deleteModal')">Cancel</button></div></div>
+    <div id="deleteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle"><div class="modal-content delete-modal-content"><h2 id="deleteTitle">🗑️ မှတ်တမ်းဖျက်မည်</h2><p style="color:var(--text-sub);font-size:13px;line-height:1.5;">ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ရယူ၍ မရနိုင်ပါ။ ဆက်လုပ်မည်လား?</p><div class="delete-actions"><button class="btn-save" type="button" onclick="confirmDelete()">ဖျက်မည်</button><button class="btn-save" type="button" style="background:#64748b;" onclick="cancelDelete()">မလုပ်တော့ပါ</button></div></div></div>
+    <div id="actionToast" class="action-toast" role="status" aria-live="polite"></div>
     <div id="recordDetailModal" class="modal record-detail-modal">
         <div class="modal-content">
             <h2 class="record-detail-title">📋 မှတ်တမ်းအသေးစိတ်</h2>
@@ -994,7 +1011,7 @@
 
         function saveData(type) {
             const date = document.getElementById(type==='income'?'iDate':'eDate').value;
-            if(!date) return alert("Please select date");
+            if(!date) return showToast('ရက်စွဲ ရွေးပေးပါ။', 'error');
             const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
             
             let amt = 0, cat = "", det = null;
@@ -1003,19 +1020,19 @@
                 const o = parseFloat(document.getElementById('iOt').value)||0;
                 const e = parseFloat(document.getElementById('iExtra').value)||0;
                 if (records.some(r => r.date === date && r.type === 'income')) {
-                    return alert("ဒီရက်အတွက် ဝင်ငွေမှတ်တမ်း ရှိပြီးသားဖြစ်ပါတယ်။ တစ်ရက်ကို နှစ်ကြိမ် ထပ်မမှတ်နိုင်ပါ။");
+                    return showToast("ဒီရက်အတွက် ဝင်ငွေမှတ်တမ်း ရှိပြီးသားဖြစ်ပါတယ်။ တစ်ရက်ကို နှစ်ကြိမ် ထပ်မမှတ်နိုင်ပါ။", 'error');
                 }
-                if (h <= 0 && o <= 0 && e <= 0) return alert("အလုပ်ချိန်၊ OT သို့မဟုတ် အပိုဝင်ငွေ တစ်ခုခုထည့်ပေးပါ။");
+                if (h <= 0 && o <= 0 && e <= 0) return showToast("အလုပ်ချိန်၊ OT သို့မဟုတ် အပိုဝင်ငွေ တစ်ခုခုထည့်ပေးပါ။", 'error');
                 amt = (h/8 * profile.wage) + (o * profile.ot) + e;
                 cat = langMap[profile.lang].income;
                 det = { h, o, e };
             } else {
                 amt = parseFloat(document.getElementById('eAmount').value) || 0;
                 cat = (document.getElementById('eCat').value === 'custom' ? document.getElementById('customCat').value : document.getElementById('eCat').value).trim();
-                if (!cat) return alert("ထွက်ငွေအမျိုးအစား ထည့်ပေးပါ။");
-                if (amt <= 0) return alert("ထွက်ငွေပမာဏ မှန်ကန်စွာထည့်ပေးပါ။");
+                if (!cat) return showToast("ထွက်ငွေအမျိုးအစား ထည့်ပေးပါ။", 'error');
+                if (amt <= 0) return showToast("ထွက်ငွေပမာဏ မှန်ကန်စွာထည့်ပေးပါ။", 'error');
                 if (records.some(r => r.date === date && r.type === 'expense' && String(r.category || '').trim() === cat)) {
-                    return alert("ဒီရက်အတွက် ဒီထွက်ငွေအမျိုးအစားကို မှတ်တမ်းရှိပြီးသားဖြစ်ပါတယ်။ အမျိုးအစားမတူပါက ထပ်ထည့်နိုင်ပါတယ်။");
+                    return showToast("ဒီရက်အတွက် ဒီထွက်ငွေအမျိုးအစားကို မှတ်တမ်းရှိပြီးသားဖြစ်ပါတယ်။ အမျိုးအစားမတူပါက ထပ်ထည့်နိုင်ပါတယ်။", 'error');
                 }
             }
 
@@ -1023,7 +1040,9 @@
             localStorage.setItem('f_recs', JSON.stringify(records));
             syncToFirebase();
             updateMonthlyInsight();
-            document.getElementById('successModal').style.display = 'flex';
+            renderList();
+            updateBalance();
+            showToast(type === 'income' ? '✅ ဝင်ငွေစာရင်း သိမ်းပြီးပါပြီ။' : '✅ ထွက်ငွေစာရင်း သိမ်းပြီးပါပြီ။', 'success');
         }
 
         function normalizeAssistantDigits(value) {
@@ -1524,6 +1543,15 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
 
         function step(id, v) { let el = document.getElementById(id); el.value = Math.max(0, parseFloat(el.value) + v); }
         function checkCustom(v) { document.getElementById('customCat').style.display = v==='custom'?'block':'none'; }
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('actionToast');
+            if (!toast) return;
+            clearTimeout(toastTimer);
+            toast.textContent = message;
+            toast.className = `action-toast ${type} show`;
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
         async function saveProfile() {
@@ -1578,11 +1606,14 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
         let pendingId = null;
         function askDelete(id) { pendingId = id; document.getElementById('deleteModal').style.display = 'flex'; }
         function askClearAll() { pendingId = 'ALL'; document.getElementById('deleteModal').style.display = 'flex'; }
+        function cancelDelete() { pendingId = null; closeModal('deleteModal'); showToast('ဖျက်ခြင်းကို ပယ်ဖျက်လိုက်ပါပြီ။', 'info'); }
         function confirmDelete() {
-            if(pendingId === 'ALL') records = []; else records = records.filter(r => r.id !== pendingId);
+            const deletingAll = pendingId === 'ALL';
+            if(deletingAll) records = []; else records = records.filter(r => r.id !== pendingId);
             localStorage.setItem('f_recs', JSON.stringify(records));
             closeModal('deleteModal'); pendingId = null; renderList(); updateBalance();
             syncToFirebase();
+            showToast(deletingAll ? '✅ စာရင်းအားလုံး ဖျက်ပြီးပါပြီ။' : '✅ စာရင်းကို ဖျက်ပြီးပါပြီ။', 'success');
         }
 
         window.onload = () => {
