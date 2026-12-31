@@ -72,19 +72,24 @@
 
         /* --- Bottom Nav --- */
         .bottom-nav {
-            position: fixed; bottom: 0; width: 100%;
-            background: white; display: flex; justify-content: space-around;
-            padding: 12px 0; box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
-            z-index: 1000; border-top-left-radius: 20px; border-top-right-radius: 20px;
+            position: fixed; left: 0; right: 0; bottom: 0; width: 100%;
+            background: rgba(255,255,255,.96); display: flex; justify-content: flex-start;
+            gap: 3px; padding: 8px max(6px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
+            box-shadow: 0 -8px 25px rgba(15,23,42,.11); z-index: 1000;
+            border-top: 1px solid rgba(148,163,184,.2); border-top-left-radius: 20px; border-top-right-radius: 20px;
+            overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-behavior: smooth;
         }
-
+        .bottom-nav::-webkit-scrollbar { display: none; }
         .nav-item {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 4px; cursor: pointer; color: var(--text-sub); transition: 0.3s; flex: 1;
+            display: flex; flex: 0 0 72px; min-height: 54px; padding: 6px 4px;
+            flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; cursor: pointer; color: var(--text-sub); border-radius: 14px;
+            transition: color .2s ease, background .2s ease, transform .2s ease; user-select: none;
         }
-        .nav-item.active { color: var(--secondary); }
-        .nav-icon { font-size: 20px; }
-        .nav-text { font-size: 10px; font-weight: 600; }
+        .nav-item:active { transform: scale(.94); }
+        .nav-item.active { color: var(--secondary); background: #fff1f2; }
+        .nav-icon { font-size: 21px; line-height: 1; }
+        .nav-text { font-size: 10px; font-weight: 700; white-space: nowrap; }
 
         /* --- Layout --- */
         .content { padding: 20px; touch-action: pan-y; }
@@ -255,28 +260,21 @@
         .avatar-choice { border: 1px solid #dbeafe; border-radius: 10px; background: #fff; padding: 7px 2px; font-size: 24px; cursor: pointer; transition: .2s; }
         .avatar-choice:hover, .avatar-choice.selected { background: #dbeafe; border-color: var(--primary); transform: translateY(-1px); }
         .share-top-link { color: #fff; text-decoration: none; font-size: 12px; font-weight: 800; padding: 8px 9px; border-radius: 10px; background: rgba(255,255,255,.16); white-space: nowrap; }
-        .invite-welcome-modal { display:none; position:fixed; inset:0; z-index:2500; align-items:center; justify-content:center; padding:22px; background:rgba(15,23,42,.72); backdrop-filter:blur(5px); }
-        .invite-welcome-modal.show { display:flex; }
-        .invite-welcome-card { width:min(390px,100%); position:relative; overflow:hidden; padding:26px 20px 20px; border-radius:24px; text-align:center; color:#fff; background:linear-gradient(145deg,#1a2a6c,#b21f1f 72%,#fdbb2d); box-shadow:0 20px 55px rgba(0,0,0,.35); cursor:pointer; }
-        .invite-welcome-card::before { content:'🎁'; display:block; font-size:48px; margin-bottom:8px; filter:drop-shadow(0 5px 8px rgba(0,0,0,.2)); }
-        .invite-welcome-card h2 { font-size:22px; margin-bottom:9px; }
-        .invite-welcome-card p { font-size:13px; line-height:1.6; opacity:.96; }
-        .invite-welcome-card .invite-reward-button { width:100%; margin-top:17px; padding:13px; border:0; border-radius:13px; color:#422006; background:#fdbb2d; font-weight:900; font-size:15px; cursor:pointer; }
-        .invite-welcome-close { position:absolute; top:8px; right:10px; width:34px; height:34px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.2); font-size:23px; line-height:1; cursor:pointer; }
         .menu-button { width:42px; height:42px; flex:0 0 42px; border:1px solid rgba(255,255,255,.35); border-radius:13px; background:rgba(255,255,255,.16); color:#fff; font-size:23px; cursor:pointer; transition:transform .18s ease, background .18s ease; }
         .menu-button:active { transform:scale(.92); background:rgba(255,255,255,.28); }
-        .app-drawer-backdrop { display:none; position:fixed; inset:0; z-index:3200; background:rgba(15,23,42,.52); backdrop-filter:blur(2px); }
-        .app-drawer-backdrop.show { display:block; }
-        .app-drawer { position:absolute; top:0; left:0; bottom:0; width:min(310px,86vw); padding:22px 15px; background:#fff; box-shadow:12px 0 32px rgba(15,23,42,.2); transform:translateX(-102%); transition:transform .24s ease; }
-        .app-drawer-backdrop.show .app-drawer { transform:translateX(0); }
-        .drawer-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 5px 18px; border-bottom:1px solid #e2e8f0; }
-        .drawer-head strong { color:var(--primary); font-size:18px; }
-        .drawer-close { width:34px; height:34px; border:0; border-radius:10px; background:#f1f5f9; color:#334155; font-size:22px; cursor:pointer; }
+        .app-drawer-backdrop { position:fixed; inset:0; z-index:3200; visibility:hidden; opacity:0; pointer-events:none; background:rgba(15,23,42,.56); backdrop-filter:blur(3px); transition:opacity .25s ease, visibility .25s ease; }
+        .app-drawer-backdrop.show { visibility:visible; opacity:1; pointer-events:auto; }
+        .app-drawer { position:absolute; top:0; left:0; bottom:0; width:min(330px,88vw); padding:calc(18px + env(safe-area-inset-top)) 15px calc(24px + env(safe-area-inset-bottom)); overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; background:linear-gradient(180deg,#fff 0%,#f8fafc 100%); box-shadow:16px 0 42px rgba(15,23,42,.28); transform:translate3d(-105%,0,0); transition:transform .3s cubic-bezier(.22,.8,.25,1); will-change:transform; }
+        .app-drawer-backdrop.show .app-drawer { transform:translate3d(0,0,0); }
+        .drawer-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:5px 5px 17px; border-bottom:1px solid #e2e8f0; }
+        .drawer-head strong { color:var(--primary); font-size:19px; letter-spacing:.1px; }
+        .drawer-close { width:40px; height:40px; border:0; border-radius:12px; background:#eef2ff; color:#334155; font-size:24px; cursor:pointer; transition:transform .18s ease, background .18s ease; }
+        .drawer-close:active { transform:scale(.9) rotate(8deg); background:#dbeafe; }
         .drawer-links { display:grid; gap:9px; margin-top:16px; }
-        .drawer-link { display:flex; align-items:center; gap:12px; width:100%; padding:13px 12px; border:0; border-radius:14px; background:#f8fafc; color:#0f172a; text-align:left; font-size:14px; cursor:pointer; transition:background .18s ease, transform .18s ease; }
-        .drawer-link:hover { background:#e0e7ff; }
-        .drawer-link:active { transform:scale(.98); }
-        .drawer-link .drawer-icon { width:28px; text-align:center; font-size:21px; }
+        .drawer-link { display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:11px 12px; border:1px solid rgba(226,232,240,.9); border-radius:16px; background:rgba(255,255,255,.9); color:#0f172a; text-align:left; font-size:14px; text-decoration:none; cursor:pointer; box-shadow:0 3px 10px rgba(15,23,42,.04); transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
+        .drawer-link:hover { background:#eef2ff; box-shadow:0 6px 16px rgba(37,99,235,.12); }
+        .drawer-link:active { transform:translateX(3px) scale(.98); }
+        .drawer-link .drawer-icon { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border-radius:11px; background:#f1f5f9; text-align:center; font-size:21px; }
         .drawer-link small { display:block; margin-top:2px; color:#64748b; font-size:10px; }
     </style>
 </head>
@@ -518,15 +516,6 @@
             <button class="btn-save" type="button" style="margin-top:10px;background:#64748b;" onclick="closeModal('withdrawalModal')">မလုပ်တော့ပါ</button>
         </div>
     </div>
-    <div id="inviteWelcomeModal" class="invite-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="inviteWelcomeTitle" onclick="handleInviteWelcomeClick(event)">
-        <div class="invite-welcome-card" onclick="openInvitePage()">
-            <button class="invite-welcome-close" type="button" aria-label="Close" onclick="event.stopPropagation(); closeInviteWelcome()">×</button>
-            <h2 id="inviteWelcomeTitle">ဆုလက်ဆောင် ရယူလိုက်ပါ</h2>
-            <p>သူငယ်ချင်းတွေကို DailyWage App ဖိတ်ခေါ်ပြီး တစ်ယောက်လျှင် <strong>၂၀฿</strong> ရယူနိုင်ပါတယ်။ Campaign အများဆုံး <strong>၁၀၀฿</strong> အထိ ရနိုင်ပါတယ်။</p>
-            <button class="invite-reward-button" type="button" onclick="event.stopPropagation(); openInvitePage()">📨 Invite Page သို့သွားမည်</button>
-        </div>
-    </div>
-
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyD7T7WZg0fLGTw6ShqDHjOva-btNF6O1AM",
@@ -598,7 +587,11 @@
             
             // Activate correct nav item
             const idx = navigationPages.indexOf(id);
-            if(idx !== -1) document.querySelectorAll('.nav-item')[idx].classList.add('active');
+            if(idx !== -1) {
+                const activeNav = document.querySelectorAll('.nav-item')[idx];
+                activeNav.classList.add('active');
+                activeNav.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
 
             if(id === 'balance') {
                 updateBalance();
@@ -633,6 +626,35 @@
                     ? Math.min(navigationPages.length - 1, currentIndex + 1)
                     : Math.max(0, currentIndex - 1);
                 if (nextIndex !== currentIndex) showPage(navigationPages[nextIndex]);
+            }, { passive: true });
+        }
+
+        function setupDrawerGestures() {
+            const backdrop = document.getElementById('appDrawerBackdrop');
+            const drawer = backdrop?.querySelector('.app-drawer');
+            if (!backdrop || !drawer) return;
+            let startX = 0;
+            let startY = 0;
+            let tracking = false;
+            document.addEventListener('touchstart', event => {
+                const touch = event.changedTouches[0];
+                const isOpen = backdrop.classList.contains('show');
+                const insideDrawer = !!event.target.closest('.app-drawer');
+                if ((!isOpen && touch.clientX <= 28) || (isOpen && insideDrawer)) {
+                    startX = touch.clientX;
+                    startY = touch.clientY;
+                    tracking = true;
+                } else tracking = false;
+            }, { passive: true });
+            document.addEventListener('touchend', event => {
+                if (!tracking) return;
+                const touch = event.changedTouches[0];
+                const deltaX = touch.clientX - startX;
+                const deltaY = touch.clientY - startY;
+                tracking = false;
+                if (Math.abs(deltaX) < 58 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+                if (!backdrop.classList.contains('show') && deltaX > 0) toggleAppDrawer(true);
+                if (backdrop.classList.contains('show') && deltaX < 0) toggleAppDrawer(false);
             }, { passive: true });
         }
 
@@ -1721,20 +1743,6 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             if (event.key === 'Escape') toggleAppDrawer(false);
         });
 
-        function closeInviteWelcome() {
-            const modal = document.getElementById('inviteWelcomeModal');
-            if (modal) modal.classList.remove('show');
-        }
-
-        function handleInviteWelcomeClick(event) {
-            if (event.target && event.target.id === 'inviteWelcomeModal') openInvitePage();
-        }
-
-        function showInviteWelcome() {
-            const modal = document.getElementById('inviteWelcomeModal');
-            if (modal) modal.classList.add('show');
-        }
-
         let pendingId = null;
         function askDelete(id) { pendingId = id; document.getElementById('deleteModal').style.display = 'flex'; }
         function askClearAll() { pendingId = 'ALL'; document.getElementById('deleteModal').style.display = 'flex'; }
@@ -1765,8 +1773,7 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             document.getElementById('pEmail').value = profile.email || '';
             document.getElementById('pPhone').value = profile.phone || '';
             document.getElementById('topLang').value = profile.lang;
-            updateHeader(); setLang(profile.lang); renderSmartChatHistory(); syncFromFirebase(); initializeDeviceIdentity(); setupSwipeNavigation();
-            setTimeout(showInviteWelcome, 550);
+            updateHeader(); setLang(profile.lang); renderSmartChatHistory(); syncFromFirebase(); initializeDeviceIdentity(); setupSwipeNavigation(); setupDrawerGestures();
         };
     </script>
     <script>
