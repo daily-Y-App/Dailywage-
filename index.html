@@ -263,6 +263,21 @@
         .invite-welcome-card p { font-size:13px; line-height:1.6; opacity:.96; }
         .invite-welcome-card .invite-reward-button { width:100%; margin-top:17px; padding:13px; border:0; border-radius:13px; color:#422006; background:#fdbb2d; font-weight:900; font-size:15px; cursor:pointer; }
         .invite-welcome-close { position:absolute; top:8px; right:10px; width:34px; height:34px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.2); font-size:23px; line-height:1; cursor:pointer; }
+        .menu-button { width:42px; height:42px; flex:0 0 42px; border:1px solid rgba(255,255,255,.35); border-radius:13px; background:rgba(255,255,255,.16); color:#fff; font-size:23px; cursor:pointer; transition:transform .18s ease, background .18s ease; }
+        .menu-button:active { transform:scale(.92); background:rgba(255,255,255,.28); }
+        .app-drawer-backdrop { display:none; position:fixed; inset:0; z-index:3200; background:rgba(15,23,42,.52); backdrop-filter:blur(2px); }
+        .app-drawer-backdrop.show { display:block; }
+        .app-drawer { position:absolute; top:0; left:0; bottom:0; width:min(310px,86vw); padding:22px 15px; background:#fff; box-shadow:12px 0 32px rgba(15,23,42,.2); transform:translateX(-102%); transition:transform .24s ease; }
+        .app-drawer-backdrop.show .app-drawer { transform:translateX(0); }
+        .drawer-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 5px 18px; border-bottom:1px solid #e2e8f0; }
+        .drawer-head strong { color:var(--primary); font-size:18px; }
+        .drawer-close { width:34px; height:34px; border:0; border-radius:10px; background:#f1f5f9; color:#334155; font-size:22px; cursor:pointer; }
+        .drawer-links { display:grid; gap:9px; margin-top:16px; }
+        .drawer-link { display:flex; align-items:center; gap:12px; width:100%; padding:13px 12px; border:0; border-radius:14px; background:#f8fafc; color:#0f172a; text-align:left; font-size:14px; cursor:pointer; transition:background .18s ease, transform .18s ease; }
+        .drawer-link:hover { background:#e0e7ff; }
+        .drawer-link:active { transform:scale(.98); }
+        .drawer-link .drawer-icon { width:28px; text-align:center; font-size:21px; }
+        .drawer-link small { display:block; margin-top:2px; color:#64748b; font-size:10px; }
     </style>
 </head>
 <body>
@@ -278,6 +293,7 @@
     <script src="https://www.highperformanceformat.com/1f368fdf67bf1944d873877b1354fd14/invoke.js"></script>
 
     <div class="app-header">
+        <button class="menu-button" type="button" aria-label="အခြား Report များဖွင့်ရန်" title="အခြား Report များ" onclick="toggleAppDrawer(true)">☰</button>
         <div class="user-info">
             <div class="profile-photo" id="headAv" onclick="showPage('profile')">👷</div>
             <div>
@@ -291,6 +307,19 @@
             <option value="th">🇹🇭 TH</option>
         </select>
         <a id="shareRepoLink" class="share-top-link" href="https://daily-y-app.github.io/Dailywage-Share/?code=EMP001" target="_blank" rel="noopener noreferrer">📨 Invite</a>
+    </div>
+
+    <div id="appDrawerBackdrop" class="app-drawer-backdrop" role="presentation" onclick="handleDrawerBackdrop(event)">
+        <aside class="app-drawer" role="dialog" aria-modal="true" aria-label="DailyWage Reports Menu">
+            <div class="drawer-head"><strong>🗂️ DailyWage Reports</strong><button class="drawer-close" type="button" aria-label="ပိတ်ရန်" onclick="toggleAppDrawer(false)">×</button></div>
+            <div class="drawer-links">
+                <button class="drawer-link" type="button" onclick="openDrawerReport('daily')"><span class="drawer-icon">📜</span><span><strong>Daily Report</strong><small>နေ့စဉ်စာရင်း</small></span></button>
+                <button class="drawer-link" type="button" onclick="openDrawerReport('calendar')"><span class="drawer-icon">🗓️</span><span><strong>Calendar Report</strong><small>Calendar repo</small></span></button>
+                <button class="drawer-link" type="button" onclick="openDrawerReport('share')"><span class="drawer-icon">📨</span><span><strong>Share / Summary</strong><small>Referral၊ Bonus၊ ငွေထုတ်</small></span></button>
+                <button class="drawer-link" type="button" onclick="openDrawerReport('balance')"><span class="drawer-icon">🧮</span><span><strong>Balance / Bonus</strong><small>လက်ကျန်နှင့် Bonus</small></span></button>
+                <button class="drawer-link" type="button" onclick="openDrawerReport('ai')"><span class="drawer-icon">✨</span><span><strong>DailyWage AI</strong><small>မေးမြန်း/တွက်ချက်ရန်</small></span></button>
+            </div>
+        </aside>
     </div>
 
     <div class="content">
@@ -1658,6 +1687,23 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
             if (report === 'share') return window.location.assign(`https://daily-y-app.github.io/Dailywage-Share/?code=${code}`);
             showPage('reports');
         }
+
+        function toggleAppDrawer(open) {
+            const drawer = document.getElementById('appDrawerBackdrop');
+            if (!drawer) return;
+            drawer.classList.toggle('show', open);
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+        function handleDrawerBackdrop(event) {
+            if (event.target?.id === 'appDrawerBackdrop') toggleAppDrawer(false);
+        }
+        function openDrawerReport(report) {
+            toggleAppDrawer(false);
+            openIntegratedReport(report);
+        }
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') toggleAppDrawer(false);
+        });
 
         function closeInviteWelcome() {
             const modal = document.getElementById('inviteWelcomeModal');
