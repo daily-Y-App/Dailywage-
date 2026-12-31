@@ -144,6 +144,18 @@
         .action-toast.success { background:#047857; }
         .action-toast.error { background:#be123c; }
         .action-toast.info { background:#1d4ed8; }
+        .reports-dashboard { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .report-card { border:0; border-radius:18px; padding:16px 12px; min-height:118px; text-align:left; color:#0f172a; background:#fff; box-shadow:0 8px 20px rgba(15,23,42,.07); cursor:pointer; transition:transform .18s ease, box-shadow .18s ease; }
+        .report-card:active { transform:scale(.97); }
+        .report-card:hover { transform:translateY(-2px); box-shadow:0 12px 24px rgba(15,23,42,.12); }
+        .report-card .report-icon { display:block; font-size:28px; margin-bottom:9px; }
+        .report-card strong { display:block; font-size:14px; }
+        .report-card small { display:block; margin-top:5px; color:#64748b; font-size:11px; line-height:1.4; }
+        .report-card.primary { background:linear-gradient(135deg,#eef2ff,#dbeafe); }
+        .report-card.green { background:linear-gradient(135deg,#ecfdf5,#d1fae5); }
+        .report-card.gold { background:linear-gradient(135deg,#fffbeb,#fef3c7); }
+        .report-card.pink { background:linear-gradient(135deg,#fff1f2,#ffe4e6); }
+        @media (max-width:360px) { .reports-dashboard { grid-template-columns:1fr; } }
 
         .text-plus { color: #10b981; font-weight: bold; }
         .text-minus { color: #ef4444; font-weight: bold; }
@@ -384,6 +396,20 @@
             </div>
         </div>
 
+        <div id="reports" class="page">
+            <div class="card" style="padding:16px;">
+                <h3 style="margin-bottom:6px;" class="t-reports">📊 Reports Dashboard</h3>
+                <p style="margin:0 0 14px;color:var(--text-sub);font-size:12px;line-height:1.5;">ဖုန်းတစ်မျက်နှာတည်းမှ Report နှင့် လုပ်ဆောင်ချက်များကို တစ်ချက်နှိပ်ပြီး သွားနိုင်ပါသည်။</p>
+                <div class="reports-dashboard">
+                    <button type="button" class="report-card primary" onclick="openIntegratedReport('daily')"><span class="report-icon">📜</span><strong>Daily Report</strong><small>နေ့စဉ်ဝင်ငွေ၊ ထွက်ငွေ မှတ်တမ်း</small></button>
+                    <button type="button" class="report-card green" onclick="openIntegratedReport('calendar')"><span class="report-icon">🗓️</span><strong>Calendar Report</strong><small>လအလိုက် Calendar နှင့် စာရင်း</small></button>
+                    <button type="button" class="report-card pink" onclick="openIntegratedReport('share')"><span class="report-icon">📨</span><strong>Share / Summary</strong><small>ဖိတ်ခေါ်မှု၊ Bonus၊ ငွေထုတ်မှတ်တမ်း</small></button>
+                    <button type="button" class="report-card gold" onclick="openIntegratedReport('balance')"><span class="report-icon">🧮</span><strong>Balance / Bonus</strong><small>လက်ကျန်နှင့် DailyWage Bonus</small></button>
+                    <button type="button" class="report-card primary" onclick="openIntegratedReport('ai')"><span class="report-icon">✨</span><strong>DailyWage AI</strong><small>စာရင်းသွင်း၊ တွက်ချက်၊ မေးမြန်းရန်</small></button>
+                </div>
+            </div>
+        </div>
+
         <div id="profile" class="page">
             <div class="card">
                 <h3 style="margin-bottom:15px;" class="t-profile">ကိုယ်ရေးအချက်အလက်</h3>
@@ -423,6 +449,7 @@
         <div class="nav-item" onclick="showPage('balance')"><span class="nav-icon">🧮</span><span class="nav-text t-balance">လက်ကျန်</span></div>
         <div class="nav-item" onclick="showPage('graph')"><span class="nav-icon">📊</span><span class="nav-text t-graph">ဂရပ်</span></div>
         <div class="nav-item" onclick="showPage('smart')"><span class="nav-icon">✨</span><span class="nav-text">AI</span></div>
+        <div class="nav-item" onclick="showPage('reports')"><span class="nav-icon">🗂️</span><span class="nav-text t-reports">Reports</span></div>
     </div>
 
     <div id="successModal" class="modal"><div class="modal-content"><h2>✅ Success!</h2><button class="btn-save" style="margin-top:20px;" onclick="closeModal('successModal')">OK</button></div></div>
@@ -497,9 +524,9 @@
         let referralClaims = [];
 
         const langMap = {
-            my: { income:"ဝင်ငွေ", expense:"ထွက်ငွေ", history:"မှတ်တမ်း", balance:"လက်ကျန်", graph:"ဂရပ်", profile:"ကိုယ်ရေး", referral:"ဖိတ်ခေါ်", date:"ရက်စွဲ", save:"သိမ်းမည်", totalBal:"စုစုပေါင်းလက်ကျန်ငွေ", work:"ရက်ပေါင်း", hours:"အလုပ်ချိန်", ot:"OT", clear:"စာရင်းဖျက်ရန်", amount:"ပမာဏ", cat:"အမျိုးအစား", extra:"အပိုဝင်ငွေ" },
-            en: { income:"Income", expense:"Expense", history:"History", balance:"Balance", graph:"Graph", profile:"Profile", referral:"Referral", date:"Date", save:"Save", totalBal:"Total Balance", work:"Days", hours:"Hours", ot:"OT", clear:"Clear All", amount:"Amount", cat:"Category", extra:"Extra" },
-            th: { income:"รายได้", expense:"รายจ่าย", history:"ประวัติ", balance:"ยอดรวม", graph:"กราฟ", profile:"โปรไฟล์", referral:"เชิญเพื่อน", date:"วันที่", save:"บันทึก", totalBal:"ยอดคงเหลือ", work:"จำนวนวัน", hours:"ชั่วโมง", ot:"โอที", clear:"ล้างข้อมูล", amount:"จำนวนเงิน", cat:"ประเภท", extra:"รายได้เสริม" }
+            my: { income:"ဝင်ငွေ", expense:"ထွက်ငွေ", history:"မှတ်တမ်း", balance:"လက်ကျန်", graph:"ဂရပ်", profile:"ကိုယ်ရေး", referral:"ဖိတ်ခေါ်", reports:"Reports", date:"ရက်စွဲ", save:"သိမ်းမည်", totalBal:"စုစုပေါင်းလက်ကျန်ငွေ", work:"ရက်ပေါင်း", hours:"အလုပ်ချိန်", ot:"OT", clear:"စာရင်းဖျက်ရန်", amount:"ပမာဏ", cat:"အမျိုးအစား", extra:"အပိုဝင်ငွေ" },
+            en: { income:"Income", expense:"Expense", history:"History", balance:"Balance", graph:"Graph", profile:"Profile", referral:"Referral", reports:"Reports", date:"Date", save:"Save", totalBal:"Total Balance", work:"Days", hours:"Hours", ot:"OT", clear:"Clear All", amount:"Amount", cat:"Category", extra:"Extra" },
+            th: { income:"รายได้", expense:"รายจ่าย", history:"ประวัติ", balance:"ยอดรวม", graph:"กราฟ", profile:"โปรไฟล์", referral:"เชิญเพื่อน", reports:"รายงาน", date:"วันที่", save:"บันทึก", totalBal:"ยอดคงเหลือ", work:"จำนวนวัน", hours:"ชั่วโมง", ot:"โอที", clear:"ล้างข้อมูล", amount:"จำนวนเงิน", cat:"ประเภท", extra:"รายได้เสริม" }
         };
 
         function setLang(l) {
@@ -517,7 +544,7 @@
             });
         }
 
-        const navigationPages = ['income', 'expense', 'history', 'balance', 'graph', 'smart'];
+        const navigationPages = ['income', 'expense', 'history', 'balance', 'graph', 'smart', 'reports'];
 
         function showPage(id) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1620,6 +1647,16 @@ OT ရငွေ ခန့်မှန်း = ${assistantMoney(totals.otPay)}`;
         function openInvitePage() {
             const target = 'https://daily-y-app.github.io/Dailywage-Share/';
             window.location.assign(target);
+        }
+
+        function openIntegratedReport(report) {
+            const code = encodeURIComponent(String(profile.code || 'EMP001').trim().toUpperCase());
+            if (report === 'daily') return showPage('history');
+            if (report === 'balance') return showPage('balance');
+            if (report === 'ai') return showPage('smart');
+            if (report === 'calendar') return window.location.assign(`https://daily-y-app.github.io/Calender-dailywage-/?code=${code}`);
+            if (report === 'share') return window.location.assign(`https://daily-y-app.github.io/Dailywage-Share/?code=${code}`);
+            showPage('reports');
         }
 
         function closeInviteWelcome() {
