@@ -73,15 +73,14 @@
         /* --- Bottom Nav --- */
         .bottom-nav {
             position: fixed; left: 0; right: 0; bottom: 0; width: 100%;
-            background: rgba(255,255,255,.96); display: flex; justify-content: flex-start;
-            gap: 3px; padding: 8px max(6px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
+            background: rgba(255,255,255,.96); display: flex; justify-content: space-around;
+            gap: 2px; padding: 8px max(5px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
             box-shadow: 0 -8px 25px rgba(15,23,42,.11); z-index: 1000;
             border-top: 1px solid rgba(148,163,184,.2); border-top-left-radius: 20px; border-top-right-radius: 20px;
-            overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-behavior: smooth;
+            overflow: hidden;
         }
-        .bottom-nav::-webkit-scrollbar { display: none; }
         .nav-item {
-            display: flex; flex: 0 0 72px; min-height: 54px; padding: 6px 4px;
+            display: flex; flex: 1 1 0; min-width: 0; min-height: 54px; padding: 6px 2px;
             flex-direction: column; align-items: center; justify-content: center;
             gap: 3px; cursor: pointer; color: var(--text-sub); border-radius: 14px;
             transition: color .2s ease, background .2s ease, transform .2s ease; user-select: none;
@@ -93,12 +92,18 @@
 
         /* --- Layout --- */
         .content { padding: 20px; touch-action: pan-y; }
-        .page { display: none; animation: slideUp 0.4s ease-out; }
+        .page { display: none; }
         .page.active { display: block; }
+        .page.page-enter-forward { animation: pageFromRight .3s cubic-bezier(.22,.8,.25,1); }
+        .page.page-enter-back { animation: pageFromLeft .3s cubic-bezier(.22,.8,.25,1); }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes pageFromRight {
+            from { opacity: 0; transform: translateX(34px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes pageFromLeft {
+            from { opacity: 0; transform: translateX(-34px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
         .card { 
@@ -581,16 +586,23 @@
         const navigationPages = ['income', 'expense', 'history', 'balance', 'graph', 'smart', 'reports'];
 
         function showPage(id) {
+            const target = document.getElementById(id);
+            if (!target) return;
+            const current = document.querySelector('.page.active');
+            const currentIndex = navigationPages.indexOf(current?.id || 'income');
+            const targetIndex = navigationPages.indexOf(id);
+            const direction = targetIndex >= currentIndex ? 'page-enter-forward' : 'page-enter-back';
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
+            target.classList.remove('page-enter-forward', 'page-enter-back');
+            void target.offsetWidth;
+            target.classList.add('active', direction);
             
             // Activate correct nav item
-            const idx = navigationPages.indexOf(id);
+            const idx = targetIndex;
             if(idx !== -1) {
                 const activeNav = document.querySelectorAll('.nav-item')[idx];
                 activeNav.classList.add('active');
-                activeNav.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }
 
             if(id === 'balance') {
