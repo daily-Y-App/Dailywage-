@@ -281,6 +281,10 @@
         .drawer-link:active { transform:translateX(3px) scale(.98); }
         .drawer-link .drawer-icon { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border-radius:11px; background:#f1f5f9; text-align:center; font-size:21px; }
         .drawer-link small { display:block; margin-top:2px; color:#64748b; font-size:10px; }
+        .drawer-link.current { background:linear-gradient(135deg,#e0e7ff,#dbeafe); border-color:#818cf8; color:#1e1b4b; box-shadow:0 7px 18px rgba(79,70,229,.18); }
+        .drawer-link.current .drawer-icon { background:#4f46e5; color:#fff; }
+        .drawer-link.current::after { content:'📍 လက်ရှိ'; margin-left:auto; padding:4px 7px; border-radius:999px; background:#4f46e5; color:#fff; font-size:9px; font-weight:800; white-space:nowrap; }
+        .drawer-link[aria-current="page"] small { color:#3730a3; font-weight:800; }
     </style>
 </head>
 <body>
@@ -333,10 +337,15 @@
         function renderGlobalRepoDrawer() {
             const target = document.getElementById('globalRepoDrawerLinks');
             if (!target) return;
-            target.innerHTML = DAILYWAGE_GLOBAL_REPOS.map(repo => `
-                <a class="drawer-link" href="${repo.url}" target="_blank" rel="noopener noreferrer">
+            const currentPath = (window.location.pathname || '/').replace(/\/+$/, '/') || '/';
+            target.innerHTML = DAILYWAGE_GLOBAL_REPOS.map(repo => {
+                const repoPath = new URL(repo.url, window.location.href).pathname.replace(/\/+$/, '/') || '/';
+                const current = repoPath === currentPath;
+                return `
+                <a class="drawer-link${current ? ' current' : ''}" href="${repo.url}" target="_blank" rel="noopener noreferrer"${current ? ' aria-current="page"' : ''}>
                     <span class="drawer-icon">${repo.icon}</span><span><strong>${repo.name}</strong><small>${repo.sub}</small></span>
-                </a>`).join('');
+                </a>`;
+            }).join('');
         }
         renderGlobalRepoDrawer();
     </script>
