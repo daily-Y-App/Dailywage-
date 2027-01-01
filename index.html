@@ -306,6 +306,45 @@
         body.dark-mode .drawer-action-icon, body.dark-mode .drawer-icon { background:#334155; }
         body.dark-mode .drawer-close { background:#1e293b; color:#e2e8f0; }
         body.dark-mode .btn-save, body.dark-mode button { color:#f8fafc; }
+        body.dark-mode .content { background:#0f172a; }
+        body.dark-mode .page, body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode p, body.dark-mode span { color:inherit; }
+        body.dark-mode .card, body.dark-mode .record-card, body.dark-mode .smart-chat-shell { background:#172033; color:#e5e7eb; border-color:#334155; box-shadow:0 10px 25px rgba(0,0,0,.2); }
+        body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background:#0f172a; color:#f8fafc; border-color:#475569; }
+        body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color:#94a3b8; }
+        body.dark-mode .c-btn { background:#334155; color:#f8fafc; }
+        body.dark-mode .report-card { color:#e5e7eb; background:#1e293b; }
+        body.dark-mode .report-card.primary { background:linear-gradient(135deg,#1e1b4b,#1e3a8a); }
+        body.dark-mode .report-card.green { background:linear-gradient(135deg,#064e3b,#065f46); }
+        body.dark-mode .report-card.gold { background:linear-gradient(135deg,#78350f,#92400e); }
+        body.dark-mode .report-card.pink { background:linear-gradient(135deg,#881337,#9f1239); }
+        body.dark-mode .report-card small, body.dark-mode .record-detail-date { color:#cbd5e1; }
+        body.dark-mode .record-delete-button { background:#4c1d2b; color:#fda4af; }
+        body.dark-mode .record-edit-button { background:#172554; color:#93c5fd; }
+        body.dark-mode .record-detail-summary, body.dark-mode .insight-stat { background:#1e293b; border-color:#334155; }
+        body.dark-mode .record-detail-row { border-color:#334155; }
+        body.dark-mode .monthly-insight, body.dark-mode .smart-assistant { background:linear-gradient(135deg,#1e1b4b,#172033); border-color:#4338ca; }
+        body.dark-mode .insight-progress { background:#334155; }
+        body.dark-mode .monthly-notification { background:#172554; border-color:#3b82f6; color:#bfdbfe; }
+        body.dark-mode .monthly-notification.good { background:#064e3b; border-color:#10b981; color:#bbf7d0; }
+        body.dark-mode .monthly-notification.warning { background:#78350f; border-color:#f59e0b; color:#fde68a; }
+        body.dark-mode .monthly-notification.danger { background:#7f1d1d; border-color:#ef4444; color:#fecaca; }
+        body.dark-mode .smart-quick-actions button, body.dark-mode .smart-chat-composer { background:#1e293b; color:#bfdbfe; border-color:#475569; }
+        body.dark-mode .smart-chat-messages { background:linear-gradient(180deg,#111827,#1e1b4b); }
+        body.dark-mode .smart-message.ai { background:#334155; color:#f1f5f9; }
+        body.dark-mode .smart-message.typing { background:#475569; color:#e2e8f0; }
+        body.dark-mode .smart-answer { color:#cbd5e1; }
+        body.dark-mode .referral-stat { background:#064e3b; border-color:#047857; }
+        body.dark-mode .referral-stat small, body.dark-mode .referral-stat strong { color:#d1fae5; }
+        body.dark-mode .referral-status { background:#78350f; border-color:#b45309; color:#fde68a; }
+        body.dark-mode .avatar-uploader { background:#1e293b; border-color:#475569; }
+        body.dark-mode .avatar-preview, body.dark-mode .avatar-choice { background:#334155; border-color:#475569; }
+        body.dark-mode .modal-content { background:#172033; color:#e5e7eb; }
+        body.dark-mode .modal-content p, body.dark-mode .modal-content label { color:#cbd5e1 !important; }
+        body.dark-mode [style*="background:#fff"], body.dark-mode [style*="background: #fff"], body.dark-mode [style*="background:white"], body.dark-mode [style*="background: white"] { background:#172033 !important; color:#e5e7eb !important; }
+        body.dark-mode [style*="color:#111"], body.dark-mode [style*="color: #111"] { color:#e5e7eb !important; }
+        @media (prefers-color-scheme: dark) {
+            body.system-dark-mode:not(.theme-manual-light) { background:#0f172a; color:#e5e7eb; }
+        }
     </style>
 </head>
 <body>
@@ -378,6 +417,8 @@
         function applyTheme(theme) {
             const dark = theme === 'dark';
             document.body.classList.toggle('dark-mode', dark);
+            document.body.classList.toggle('system-dark-mode', dark);
+            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             const button = document.getElementById('themeToggleButton');
             const label = document.getElementById('themeToggleLabel');
             if (button) button.setAttribute('aria-pressed', String(dark));
@@ -390,9 +431,17 @@
             try { localStorage.setItem(DAILYWAGE_THEME_KEY, next); } catch (error) {}
             applyTheme(next);
         }
-        let savedTheme = 'light';
-        try { savedTheme = localStorage.getItem(DAILYWAGE_THEME_KEY) || 'light'; } catch (error) {}
+        let savedTheme = '';
+        let hasSavedTheme = false;
+        try {
+            savedTheme = localStorage.getItem(DAILYWAGE_THEME_KEY) || '';
+            hasSavedTheme = Boolean(savedTheme);
+        } catch (error) {}
+        if (!savedTheme) savedTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         applyTheme(savedTheme);
+        if (!hasSavedTheme && window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => applyTheme(event.matches ? 'dark' : 'light'));
+        }
     </script>
 
     <div class="content">
