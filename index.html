@@ -342,6 +342,35 @@
         body.dark-mode .modal-content p, body.dark-mode .modal-content label { color:#cbd5e1 !important; }
         body.dark-mode [style*="background:#fff"], body.dark-mode [style*="background: #fff"], body.dark-mode [style*="background:white"], body.dark-mode [style*="background: white"] { background:#172033 !important; color:#e5e7eb !important; }
         body.dark-mode [style*="color:#111"], body.dark-mode [style*="color: #111"] { color:#e5e7eb !important; }
+        /* Final unified surface layer: also covers dynamically-rendered and inline-styled Home components. */
+        body.dark-mode .record-card,
+        body.dark-mode .record-detail-modal .modal-content,
+        body.dark-mode .dailywage-payout-history,
+        body.dark-mode .withdrawal-form,
+        body.dark-mode .profile-card { background:#172033 !important; color:#e5e7eb; border-color:#334155; }
+        body.dark-mode .record-card b,
+        body.dark-mode .record-card strong,
+        body.dark-mode .record-card span,
+        body.dark-mode .record-detail-category,
+        body.dark-mode .record-detail-value { color:#f1f5f9; }
+        body.dark-mode .record-card small,
+        body.dark-mode [style*="color:#94a3b8"],
+        body.dark-mode [style*="color: #94a3b8"] { color:#a7b0c0 !important; }
+        body.dark-mode .record-detail-row,
+        body.dark-mode [style*="border:1px solid rgba(100,116,139,.2)"],
+        body.dark-mode [style*="border: 1px solid rgba(100,116,139,.2)"] { border-color:#334155 !important; }
+        body.dark-mode .referral-link-row input { background:#0f172a !important; color:#f8fafc !important; border-color:#475569 !important; }
+        body.dark-mode .notification-btn { background:#334155; color:#e5e7eb; }
+        body.dark-mode .avatar-help,
+        body.dark-mode .referral-help,
+        body.dark-mode .smart-assistant-help,
+        body.dark-mode .insight-note { color:#a7b0c0; }
+        body.dark-mode .avatar-choice:hover,
+        body.dark-mode .avatar-choice.selected { background:#312e81; border-color:#818cf8; }
+        body.dark-mode .record-delete-button:hover { background:#7f1d1d; }
+        body.dark-mode .record-edit-button:hover { background:#1e3a8a; }
+        body.dark-mode .modal-content h2,
+        body.dark-mode .modal-content h3 { color:#f1f5f9 !important; }
         @media (prefers-color-scheme: dark) {
             body.system-dark-mode:not(.theme-manual-light) { background:#0f172a; color:#e5e7eb; }
         }
