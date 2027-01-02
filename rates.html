@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a2a6c">
+  <title>DailyWage ငွေလဲနှုန်း</title>
+  <style>
+    :root {
+      --primary:#1a2a6c; --secondary:#b21f1f; --accent:#fdbb2d;
+      --bg:#f8fafc; --surface:#fff; --surface-2:#eef2ff;
+      --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+      --success:#047857; --danger:#be123c;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    .app { width:min(100%,720px); margin:0 auto; padding-bottom:28px; }
+    .hero { padding:22px 18px 26px; color:#fff; background:linear-gradient(135deg,var(--primary),var(--secondary)); border-radius:0 0 28px 28px; box-shadow:0 8px 24px rgba(15,23,42,.16); }
+    .hero-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .back-link { color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14); border-radius:11px; padding:8px 11px; font-size:13px; }
+    .hero h1 { margin:20px 0 7px; font-size:25px; line-height:1.25; }
+    .hero p { margin:0; opacity:.88; font-size:13px; line-height:1.55; }
+    main { padding:16px; }
+    .status { display:flex; align-items:center; gap:8px; margin:0 0 14px; padding:10px 12px; border-radius:12px; background:var(--surface-2); color:var(--muted); font-size:12px; }
+    .status-dot { width:9px; height:9px; border-radius:50%; background:var(--success); flex:0 0 auto; }
+    .status.offline .status-dot { background:var(--accent); }
+    .status.error .status-dot { background:var(--danger); }
+    .card { margin-bottom:14px; padding:16px; border:1px solid var(--border); border-radius:20px; background:var(--surface); box-shadow:0 7px 20px rgba(15,23,42,.05); }
+    .section-title { margin:0 0 12px; font-size:17px; }
+    .rates-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .rate-card { min-width:0; padding:14px; border-radius:16px; background:linear-gradient(135deg,#eef2ff,#fff); border:1px solid #dbeafe; }
+    .rate-name { display:block; color:var(--muted); font-size:12px; }
+    .rate-value { display:block; margin:6px 0 3px; color:var(--primary); font-size:17px; font-weight:800; overflow-wrap:anywhere; }
+    .rate-sub { display:block; color:var(--muted); font-size:11px; }
+    .converter-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .field label { display:block; margin:0 0 6px; color:var(--muted); font-size:12px; font-weight:700; }
+    input,select { width:100%; min-height:46px; padding:10px 12px; color:var(--text); background:var(--surface); border:2px solid var(--border); border-radius:12px; outline:none; }
+    input:focus,select:focus { border-color:#818cf8; box-shadow:0 0 0 3px rgba(99,102,241,.13); }
+    .result { margin-top:12px; padding:14px; text-align:center; border-radius:15px; background:#ecfdf5; border:1px solid #bbf7d0; }
+    .result small { display:block; color:var(--muted); font-size:11px; }
+    .result strong { display:block; margin-top:5px; color:var(--success); font-size:25px; }
+    .meta { color:var(--muted); font-size:11px; line-height:1.6; }
+    .meta p { margin:6px 0; }
+    .meta a { color:var(--primary); font-weight:700; }
+    .refresh { width:100%; min-height:44px; margin-top:12px; border:0; border-radius:12px; color:#fff; background:linear-gradient(135deg,var(--primary),var(--secondary)); font-weight:800; }
+    .refresh:disabled { opacity:.6; cursor:wait; }
+    @media (max-width:380px) { .rates-grid,.converter-grid { grid-template-columns:1fr; } }
+    @media (prefers-color-scheme:dark) {
+      :root { --bg:#0f172a; --surface:#172033; --surface-2:#1e293b; --text:#e5e7eb; --muted:#a7b0c0; --border:#334155; }
+      .rate-card { background:linear-gradient(135deg,#1e1b4b,#172033); border-color:#4338ca; }
+      .rate-value { color:#bfdbfe; }
+      input,select { background:#0f172a; color:#f8fafc; border-color:#475569; }
+      .result { background:#064e3b; border-color:#047857; }
+      .result strong { color:#bbf7d0; }
+      .meta a { color:#bfdbfe; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <a class="back-link" href="./">← Home</a>
+        <span>DailyWage</span>
+      </div>
+      <h1>🌏 အာရှ ငွေလဲနှုန်း</h1>
+      <p>ထိုင်း၊ လာအို၊ မလေးရှားနှင့် အင်ဒိုနီးရှားငွေမှ မြန်မာကျပ်ငွေသို့ ရည်ညွှန်းတွက်ချက်ပါ။</p>
+    </header>
+
+    <main>
+      <div id="status" class="status"><span class="status-dot"></span><span id="statusText">နှုန်းထားများ ရယူနေပါသည်...</span></div>
+
+      <section class="card" aria-labelledby="ratesTitle">
+        <h2 id="ratesTitle" class="section-title">လက်ရှိရည်ညွှန်းနှုန်း</h2>
+        <div id="ratesGrid" class="rates-grid" aria-live="polite"></div>
+        <button id="refreshButton" class="refresh" type="button">↻ နှုန်းထား ပြန်ရယူမည်</button>
+      </section>
+
+      <section class="card" aria-labelledby="converterTitle">
+        <h2 id="converterTitle" class="section-title">ငွေပြောင်းတွက်စက်</h2>
+        <div class="converter-grid">
+          <div class="field">
+            <label for="amount">ငွေပမာဏ</label>
+            <input id="amount" type="number" inputmode="decimal" min="0" step="any" value="1" placeholder="ဥပမာ 100">
+          </div>
+          <div class="field">
+            <label for="currency">ပြောင်းမည့်ငွေ</label>
+            <select id="currency">
+              <option value="THB">THB · ထိုင်းဘတ်</option>
+              <option value="LAK">LAK · လာအိုကစ်ပ်</option>
+              <option value="MYR">MYR · မလေးရှားရင်းဂစ်</option>
+              <option value="IDR">IDR · အင်ဒိုနီးရှားရူပီးယား</option>
+            </select>
+          </div>
+        </div>
+        <div class="result"><small id="formula">1 THB = -- MMK</small><strong id="converted">-- MMK</strong></div>
+      </section>
+
+      <section class="card meta" aria-label="Rate information">
+        <p><strong>Reference rate:</strong> USD အခြေခံ နှုန်းထားမှ MMK သို့ တွက်ချက်ထားသော ရည်ညွှန်းနှုန်းဖြစ်ပြီး ဘဏ်/ငွေလဲဆိုင်နှုန်းနှင့် ကွာခြားနိုင်ပါသည်။</p>
+        <p><strong>Last updated:</strong> <span id="lastUpdated">--</span></p>
+        <p><strong>Data source:</strong> <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a> · API key မလိုသော open endpoint</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const API_URL = 'https://open.er-api.com/v6/latest/USD';
+      const CACHE_KEY = 'dailywage_exchange_rates_v1';
+      const CURRENCIES = [
+        { code: 'THB', name: 'ထိုင်းဘတ်' },
+        { code: 'LAK', name: 'လာအိုကစ်ပ်' },
+        { code: 'MYR', name: 'မလေးရှားရင်းဂစ်' },
+        { code: 'IDR', name: 'အင်ဒိုနီးရှားရူပီးယား' }
+      ];
+      let rateData = null;
+      const $ = id => document.getElementById(id);
+      const formatNumber = (value, max = 2) => Number(value).toLocaleString('en-US', { maximumFractionDigits: max });
+      const setStatus = (message, mode = '') => {
+        $('statusText').textContent = message;
+        $('status').className = `status ${mode}`.trim();
+      };
+      const formatDate = value => {
+        if (!value) return 'မသိရသေးပါ';
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('my-MM', { dateStyle:'medium', timeStyle:'short' });
+      };
+      const saveCache = data => {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), data })); } catch (error) {}
+      };
+      const readCache = () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+          return saved && saved.data ? saved : null;
+        } catch (error) { return null; }
+      };
+      const renderRates = () => {
+        const rates = rateData.rates || {};
+        const mmk = Number(rates.MMK);
+        $('ratesGrid').innerHTML = CURRENCIES.map(item => {
+          const foreign = Number(rates[item.code]);
+          const value = mmk > 0 && foreign > 0 ? mmk / foreign : 0;
+          return `<article class="rate-card"><span class="rate-name">${item.code} · ${item.name}</span><strong class="rate-value">1 ${item.code} = ${value ? formatNumber(value, 2) : '--'} MMK</strong><span class="rate-sub">1 USD = ${formatNumber(foreign, 4)} ${item.code}</span></article>`;
+        }).join('');
+        const updatedAt = rateData.date || rateData.time_last_update_utc || (rateData.timestamp ? rateData.timestamp * 1000 : '');
+        $('lastUpdated').textContent = formatDate(updatedAt);
+        updateConverter();
+      };
+      const updateConverter = () => {
+        if (!rateData || !rateData.rates) return;
+        const amount = Math.max(0, Number($('amount').value) || 0);
+        const code = $('currency').value;
+        const mmk = Number(rateData.rates.MMK);
+        const foreign = Number(rateData.rates[code]);
+        const rate = mmk > 0 && foreign > 0 ? mmk / foreign : 0;
+        $('formula').textContent = `1 ${code} = ${rate ? formatNumber(rate, 2) : '--'} MMK`;
+        $('converted').textContent = rate ? `${formatNumber(amount * rate, 2)} MMK` : '-- MMK';
+      };
+      const useData = (data, offline = false, savedAt = '') => {
+        const needed = ['MMK', ...CURRENCIES.map(item => item.code)];
+        if (!data || !data.rates || needed.some(code => !Number(data.rates[code]))) throw new Error('Required currency rate is missing');
+        rateData = data;
+        renderRates();
+        setStatus(offline ? `အင်တာနက်မရှိပါ။ နောက်ဆုံးသိမ်းထားသောနှုန်းထားကို အသုံးပြုနေပါသည် (${formatDate(savedAt)})` : 'Live နှုန်းထား ရရှိပြီးပါပြီ');
+      };
+      const loadRates = async () => {
+        $('refreshButton').disabled = true;
+        setStatus('နှုန်းထားများ ရယူနေပါသည်...');
+        try {
+          const response = await fetch(API_URL, { cache:'no-store' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          if (data.result === 'error') throw new Error(data['error-type'] || 'API error');
+          useData(data);
+          saveCache(data);
+        } catch (error) {
+          const cached = readCache();
+          if (cached) useData(cached.data, true, cached.savedAt);
+          else {
+            $('ratesGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--danger);padding:16px">နှုန်းထားရယူ၍ မရသေးပါ။ အင်တာနက်ချိတ်ဆက်ပြီး ပြန်စမ်းပါ။</div>';
+            setStatus('Live နှုန်းထားရယူ၍ မရပါ', 'error');
+          }
+        } finally { $('refreshButton').disabled = false; }
+      };
+      $('amount').addEventListener('input', updateConverter);
+      $('currency').addEventListener('change', updateConverter);
+      $('refreshButton').addEventListener('click', loadRates);
+      const cached = readCache();
+      if (cached) { try { useData(cached.data, true, cached.savedAt); } catch (error) {} }
+      loadRates();
+    })();
+  </script>
+</body>
+</html>
