@@ -47,14 +47,21 @@
     .refresh { width:100%; min-height:44px; margin-top:12px; border:0; border-radius:12px; color:#fff; background:linear-gradient(135deg,var(--primary),var(--secondary)); font-weight:800; }
     .refresh:disabled { opacity:.6; cursor:wait; }
     @media (max-width:380px) { .rates-grid,.converter-grid { grid-template-columns:1fr; } }
+    body.dark-mode { --bg:#0f172a; --surface:#172033; --surface-2:#1e293b; --text:#e5e7eb; --muted:#a7b0c0; --border:#334155; }
+    body.dark-mode .rate-card { background:linear-gradient(135deg,#1e1b4b,#172033); border-color:#4338ca; }
+    body.dark-mode .rate-value { color:#bfdbfe; }
+    body.dark-mode input, body.dark-mode select { background:#0f172a; color:#f8fafc; border-color:#475569; }
+    body.dark-mode .result { background:#064e3b; border-color:#047857; }
+    body.dark-mode .result strong { color:#bbf7d0; }
+    body.dark-mode .meta a { color:#bfdbfe; }
     @media (prefers-color-scheme:dark) {
-      :root { --bg:#0f172a; --surface:#172033; --surface-2:#1e293b; --text:#e5e7eb; --muted:#a7b0c0; --border:#334155; }
-      .rate-card { background:linear-gradient(135deg,#1e1b4b,#172033); border-color:#4338ca; }
-      .rate-value { color:#bfdbfe; }
-      input,select { background:#0f172a; color:#f8fafc; border-color:#475569; }
-      .result { background:#064e3b; border-color:#047857; }
-      .result strong { color:#bbf7d0; }
-      .meta a { color:#bfdbfe; }
+      body:not(.theme-manual-light) { --bg:#0f172a; --surface:#172033; --surface-2:#1e293b; --text:#e5e7eb; --muted:#a7b0c0; --border:#334155; }
+      body:not(.theme-manual-light) .rate-card { background:linear-gradient(135deg,#1e1b4b,#172033); border-color:#4338ca; }
+      body:not(.theme-manual-light) .rate-value { color:#bfdbfe; }
+      body:not(.theme-manual-light) input, body:not(.theme-manual-light) select { background:#0f172a; color:#f8fafc; border-color:#475569; }
+      body:not(.theme-manual-light) .result { background:#064e3b; border-color:#047857; }
+      body:not(.theme-manual-light) .result strong { color:#bbf7d0; }
+      body:not(.theme-manual-light) .meta a { color:#bfdbfe; }
     }
   </style>
 </head>
@@ -109,6 +116,11 @@
   <script>
     (() => {
       'use strict';
+      const THEME_KEY = 'dailywage_theme_mode';
+      let savedTheme = '';
+      try { savedTheme = localStorage.getItem(THEME_KEY) || ''; } catch (error) {}
+      if (savedTheme === 'dark') document.body.classList.add('dark-mode');
+      if (savedTheme === 'light') document.body.classList.add('theme-manual-light');
       const API_URL = 'https://open.er-api.com/v6/latest/USD';
       const CACHE_KEY = 'dailywage_exchange_rates_v1';
       const CURRENCIES = [
